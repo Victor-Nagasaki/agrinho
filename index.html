@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Missão Agrofloresta - Concurso Agrinho</title>
+    <style>
+        :root {
+            --bg-principal: #eef7f0;
+            --topo-gradiente: linear-gradient(135deg, #1b4d3e, #2d7a4d);
+            --cor-card: #ffffff;
+            --cor-texto: #2c3e50;
+            
+            /* Paleta de Cores Estilo Little Big City (Vibrantes) */
+            --cor-vazio: #e9d7c3;      
+            --cor-milho: #f1c40f;      
+            --cor-banana: #2ecc71;     
+            --cor-cafe: #e67e22;       
+            --cor-nativa: #27ae60;     
+            --sombra-bloco: 0 6px 0 #bfa38a;
+        }
+
+        body {
+            font-family: 'Poppins', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-principal);
+            color: var(--cor-texto);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            background: var(--topo-gradiente);
+            color: white;
+            width: 100%;
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            border-bottom-left-radius: 20px;
+            border-bottom-right-radius: 20px;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 2.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+        }
+
+        header p {
+            margin: 5px 0 0 0;
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        #painel-status {
+            display: grid;
+            grid-template-columns: repeat(2, 11fr);
+            gap: 12px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255,255,255,0.5);
+            padding: 15px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.06);
+            margin-top: -15px;
+            margin-bottom: 20px;
+        }
+
+        .status-item {
+            background: var(--cor-card);
+            padding: 10px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+            border-left: 5px solid #2d7a4d;
+        }
+
+        .badge-dificuldade {
+            grid-column: span 2;
+            background: #e67e22;
+            color: white;
+            text-align: center;
+            font-size: 0.8rem;
+            padding: 3px 0;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        #tabuleiro {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            grid-gap: 12px;
+            background: #d4e6d7;
+            padding: 15px;
+            border-radius: 20px;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.08), 0 10px 20px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .bloco {
+            aspect-ratio: 1;
+            background-color: var(--cor-vazio);
+            border-radius: 14px;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            box-shadow: var(--sombra-bloco);
+            transition: transform 0.1s ease, background-color 0.3s ease;
+            position: relative;
+            transform: translateY(-4px);
+        }
+
+        .bloco:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #bfa38a;
+        }
+
+        .bloco.vazio { background-color: var(--cor-vazio); --sombra-bloco: 0 6px 0 #c2ab95; }
+        .bloco.milho { background-color: var(--cor-milho); --sombra-bloco: 0 6px 0 #d4ac0d; }
+        .bloco.banana { background-color: var(--cor-banana); --sombra-bloco: 0 6px 0 #27ae60; }
+        .bloco.cafe { background-color: var(--cor-cafe); --sombra-bloco: 0 6px 0 #d35400; }
+        .bloco.nativa { background-color: var(--cor-nativa); --sombra-bloco: 0 6px 0 #1e8449; }
+
+        #controles {
+            background: var(--cor-card);
+            padding: 15px;
+            border-radius: 20px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.04);
+            margin-bottom: 20px;
+        }
+
+        #controles p {
+            margin: 0 0 12px 0;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #7f8c8d;
+        }
+
+        .btn-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .btn-planta {
+            padding: 12px 10px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            cursor: pointer;
+            background: #f8fafc;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        .btn-planta.selecionado {
+            border-color: #27ae60;
+            background-color: #e8f8f0;
+            color: #27ae60;
+            box-shadow: 0 4px 12px rgba(39, 174, 96, 0.15);
+        }
+
+        #btn-turno {
+            background: linear-gradient(135deg, #f39c12, #d35400);
+            color: white;
+            width: 100%;
+            border: none;
+            padding: 15px;
+            border-radius: 16px;
+            font-size: 1.1rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 6px 0 #a04000, 0 8px 20px rgba(211, 84, 0, 0.3);
+            transition: all 0.1s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        #btn-turno:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #a04000;
+        }
+
+        #log-eventos {
+            background: #ffffff;
+            border: 2px solid #e2e8f0;
+            padding: 12px 15px;
+            border-radius: 14px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+            margin-top: 20px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.02);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Agrofloresta</h1>
+        <p>Concurso Agrinho 2026</p>
+    </header>
+
+    <div class="container">
+        <div id="painel-status">
+            <div class="badge-dificuldade">⚙️ Dificuldade: Médio</div>
+            <div class="status-item">💰 Carteira: R$ <span id="txt-dinheiro">350</span></div>
+            <div class="status-item">📅 Mês: <span id="txt-turno-num">1</span> / 12</div>
+            <div class="status-item">🌱 Solo: <span id="txt-solo">5</span>%</div>
+            <div class="status-item">🦋 Bio: <span id="txt-bio">0</span>%</div>
+        </div>
+
+        <div id="tabuleiro"></div>
+
+        <div id="controles">
+            <p>Escolha o que gerenciar no terreno:</p>
+            <div class="btn-grid">
+                <button class="btn btn-planta selecionado" onclick="selecionarOpcao('vazio', this)">🧹 Limpar (R$0)</button>
+                <button class="btn btn-planta" onclick="selecionarOpcao('milho', this)">🌽 Milho (R$25)</button>
+                <button class="btn btn-planta" onclick="selecionarOpcao('banana', this)">🍌 Banana (R$55)</button>
+                <button class="btn btn-planta" onclick="selecionarOpcao('cafe', this)">☕ Café (R$45)</button>
+                <button class="btn btn-planta" onclick="selecionarOpcao('nativa', this)">🌳 Nativa (R$65)</button>
+            </div>
+        </div>
+
+        <button id="btn-turno" onclick="passarTurno()">Avançar Mês ➡️</button>
+
+        <div id="log-eventos">🚜 <b>Dificuldade Média Ativada:</b> Você herdou um solo muito degradado (5%) e menos verba inicial. Use a inteligência agroecológica para não falir!</div>
+    </div>
+
+    <script>
+        let dinheiro = 350;       
+        let solo = 5;             
+        let biodiversidade = 0;
+        let turnoAtual = 1;
+        const totalTurnos = 12;   
+        let opcaoSelecionada = 'vazio';
+        
+        let grade = Array(16).fill('vazio'); 
+
+        const plantasInfo = {
+            vazio: { emoji: '🟫', custo: 0 },
+            milho: { emoji: '🌽', custo: 25 }, 
+            banana: { emoji: '🍌', custo: 55 },
+            cafe: { emoji: '☕', custo: 45 },
+            nativa: { emoji: '🌳', custo: 65 }
+        };
+
+        const tabuleiro = document.getElementById('tabuleiro');
+        
+        function criarTabuleiro() {
+            tabuleiro.innerHTML = '';
+            for (let i = 0; i < 16; i++) {
+                const bloco = document.createElement('div');
+                bloco.classList.add('bloco', 'vazio');
+                bloco.dataset.index = i;
+                bloco.onclick = () => interagirComBloco(i);
+                tabuleiro.appendChild(bloco);
+            }
+            atualizarTela();
+        }
+
+        function selecionarOpcao(tipo, botao) {
+            opcaoSelecionada = tipo;
+            document.querySelectorAll('.btn-planta').forEach(b => b.classList.remove('selecionado'));
+            botao.classList.add('selecionado');
+        }
+
+        function interagirComBloco(index) {
+            if (opcaoSelecionada === 'vazio') {
+                grade[index] = 'vazio';
+            } else {
+                if (dinheiro >= plantasInfo[opcaoSelecionada].custo) {
+                    dinheiro -= plantasInfo[opcaoSelecionada].custo;
+                    grade[index] = opcaoSelecionada;
+                } else {
+                    alert("⚠️ Saldo insuficiente na carteira da fazenda!");
+                    return;
+                }
+            }
+            atualizarTela();
+        }
+
+        function atualizarTela() {
+            document.getElementById('txt-dinheiro').innerText = dinheiro;
+            document.getElementById('txt-solo').innerText = Math.min(100, Math.max(0, solo));
+            document.getElementById('txt-bio').innerText = Math.min(100, Math.max(0, biodiversidade));
+            document.getElementById('txt-turno-num').innerText = Math.min(totalTurnos, turnoAtual);
+
+            const blocos = document.querySelectorAll('.bloco');
+            blocos.forEach((bloco, i) => {
+                const tipo = grade[i];
+                bloco.innerText = plantasInfo[tipo].emoji;
+                bloco.className = `bloco ${tipo}`;
+            });
+        }
+
+        function passarTurno() {
+            let lucroTurno = 0;
+            let mudancaSolo = 0;
+            let contagemPlantas = { milho: 0, banana: 0, cafe: 0, nativa: 0, empty: 0 };
+
+            grade.forEach(tipo => { if(contagemPlantas[tipo] !== undefined) contagemPlantas[tipo]++; });
+
+            // LÓGICA DE PRODUÇÃO DA FAZENDA
+            for (let i = 0; i < 16; i++) {
+                let tipo = grade[i];
+                if (tipo === 'vazio') continue;
+
+                let vizinhos = obterVizinhos(i);
+                let temSombra = vizinhos.some(vIdx => grade[vIdx] === 'banana' || grade[vIdx] === 'nativa');
+
+                if (tipo === 'milho') {
+                    lucroTurno += 35; 
+                    mudancaSolo -= 3; 
+                } 
+                else if (tipo === 'cafe') {
+                    if (temSombra) {
+                        lucroTurno += 85; 
+                        mudancaSolo += 1;
+                    } else {
+                        lucroTurno += 15; 
+                        mudancaSolo -= 4;
+                    }
+                } 
+                else if (tipo === 'banana') {
+                    lucroTurno += 45;
+                    mudancaSolo += 2;
+                } 
+                else if (tipo === 'nativa') {
+                    lucroTurno += 5;   
+                    mudancaSolo += 5;   
+                }
+            }
+
+            let numEspecies = 0;
+            ['milho', 'banana', 'cafe', 'nativa'].forEach(p => {
+                if(grade.includes(p)) numEspecies++;
+            });
+            biodiversidade = numEspecies * 25;
+
+            if (biodiversidade >= 75) mudancaSolo += 3;
+            if (solo < 15) lucroTurno = Math.floor(lucroTurno * 0.7); 
+
+            dinheiro += lucroTurno;
+            solo += mudancaSolo;
+
+            atualizarTela();
+
+            // CHECAGEM DE FIM DE JOGO CORRIGIDA (Ocorre após computar o último mês)
+            if (turnoAtual >= totalTurnos) {
+                finalizarJogo();
+                return;
+            }
+
+            turnoAtual++;
+            rodarEventoAleatorio(biodiversidade);
+            atualizarTela();
+        }
+
+        function obterVizinhos(index) {
+            let vizinhos = [];
+            let r = Math.floor(index / 4);
+            let c = index % 4;
+            if (r > 0) vizinhos.push(index - 4);
+            if (r < 3) vizinhos.push(index + 4);
+            if (c > 0) vizinhos.push(index - 1);
+            if (c < 3) vizinhos.push(index + 1);
+            return vizinhos;
+        }
+
+        function rodarEventoAleatorio(bio) {
+            const log = document.getElementById('log-eventos');
+            const chance = Math.random();
+
+            if (chance < 0.45) {
+                if (bio < 50) {
+                    dinheiro = Math.max(0, dinheiro - 120);
+                    log.innerHTML = "⚠️ <b>Onda de Calor Extrema:</b> Como você tem poucas árvores, o sol escaldante queimou folhas. Prejuízo de R$120!";
+                } else {
+                    log.innerHTML = "☀️ <b>Onda de Calor:</b> O clima esquentou, mas a sua agrofloresta criou um microclima fresco que protegeu o solo!";
+                }
+            } else if (chance < 0.75) {
+                log.innerHTML = "🌧️ <b>Chuva de Granizo Localizada:</b> Algumas folhas foram danificadas, reduzindo temporariamente os nutrientes do solo.";
+                solo = Math.max(0, solo - 2);
+            } else {
+                log.innerHTML = "🐝 <b>Equilíbrio Biológico:</b> Insetos benéficos e polinizadores tomaram conta da fazenda, aumentando seu bônus de produção em R$60!";
+                dinheiro += 60;
+            }
+        }
+
+        function finalizarJogo() {
+            let msg = "";
+            if (solo >= 75 && biodiversidade >= 75 && dinheiro >= 600) {
+                msg = "🏆 VITÓRIA ÉPICA NO MÓDULO MÉDIO! Você provou ser um verdadeiro mestre do desenvolvimento sustentável. Projeto de alto nível para o Agrinho!";
+            } else if (solo >= 40 && dinheiro > 350) {
+                msg = "👍 Bom resultado! Você manteve a fazenda viva e lucrou, mas a recuperação ecológica do solo poderia ter sido mais forte.";
+            } else {
+                msg = "❌ Falência Ecológica! O solo se transformou em deserto ou a verba acabou. Lembre-se: monoculturas sem árvores nativas destroem o futuro do agro.";
+            }
+            alert(`Fim de Jogo (Modo Médio)!\n\nResultado da Gestão:\nQualidade do Solo: ${solo}%\nBiodiversidade: ${biodiversidade}%\nCapital Final: R$${dinheiro}\n\n${msg}`);
+            
+            dinheiro = 350; solo = 5; biodiversidade = 0; turnoAtual = 1; grade.fill('vazio');
+            criarTabuleiro();
+        }
+
+        criarTabuleiro();
+    </script>
+</body>
+</html>
+
